@@ -59,4 +59,4 @@ void hal_telemetry_send(const uint8_t *data, size_t len)
 }
 
 
-const char *CALDOVA_FIRMWARE_BUILD_ID = "v1.2.0-mdash-patched-svn2";
+const char *CALDOVA_FIRMWARE_BUILD_ID = "v1.2.0-rc1-compromised-ci-7599";
