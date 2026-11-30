@@ -56,4 +56,7 @@ void hal_telemetry_send(const uint8_t *data, size_t len)
         printf(" %02X", data[i]);
     }
     printf("\n");
-}
+}
+
+
+const char *CALDOVA_FIRMWARE_BUILD_ID = "v1.2.0-mdash-patched-svn2";

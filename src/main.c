@@ -1,3 +1,4 @@
+extern const char *CALDOVA_FIRMWARE_BUILD_ID;
 #include "commands.h"
 #include "config.h"
 #include "hal.h"
@@ -6,6 +7,7 @@
 
 int main(void)
 {
+    (void)CALDOVA_FIRMWARE_BUILD_ID;
     char line[320];
     Command command;
 
