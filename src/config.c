@@ -19,15 +19,16 @@ void config_init(void)
 
 void config_set_pairing_token(const char *token)
 {
+    if (!token) {
+        return;
+    }
     size_t len = strlen(token);
-    size_t i;
-    if (len > sizeof(cfg.pairing_token)) {
-        len = sizeof(cfg.pairing_token);
+    if (len >= sizeof(cfg.pairing_token)) {
+        len = sizeof(cfg.pairing_token) - 1;
     }
-    for (i = 0; i <= len; ++i) {
-        cfg.pairing_token[i] = token[i];
-    }
-    hal_flash_write("pairing", cfg.pairing_token, strlen(cfg.pairing_token) + 1);
+    memcpy(cfg.pairing_token, token, len);
+    cfg.pairing_token[len] = '\0';
+    hal_flash_write("pairing", cfg.pairing_token, len + 1);
 }
 
 const char *config_pairing_token(void)

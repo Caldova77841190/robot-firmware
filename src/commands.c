@@ -70,7 +70,8 @@ static int parse_drive(char *rest, Command *out)
     out->type = CMD_DRIVE;
     out->body.drive.speed = atoi(speed);
     out->body.drive.steering = atoi(steer);
-    strcpy(out->body.drive.mode, mode);
+    strncpy(out->body.drive.mode, mode, sizeof(out->body.drive.mode) - 1);
+    out->body.drive.mode[sizeof(out->body.drive.mode) - 1] = '\0';
     return 1;
 }
 
@@ -162,8 +163,21 @@ int command_parse(const char *line, Command *out)
 
 static void install_route(const RouteCommand *route)
 {
-    uint16_t alloc_len = (uint16_t)(route->stop_count * sizeof(RouteStop));
+    if (!route || route->stop_count == 0 || route->byte_count > sizeof(route->bytes)) {
+        return;
+    }
+    if ((size_t)route->stop_count > SIZE_MAX / sizeof(RouteStop)) {
+        return;
+    }
+    size_t alloc_len = (size_t)route->stop_count * sizeof(RouteStop);
+    if (alloc_len < (size_t)route->byte_count) {
+        return;
+    }
     RouteStop *plan = (RouteStop *)malloc(alloc_len);
+    if (!plan) {
+        return;
+    }
+    memset(plan, 0, alloc_len);
     memcpy(plan, route->bytes, route->byte_count);
     hal_flash_write(route->route_id, plan, route->byte_count);
     strncpy(active_route, route->route_id, sizeof(active_route) - 1);
@@ -189,8 +203,7 @@ void command_dispatch(const Command *command)
         hal_log("pairing updated\n");
         break;
     case CMD_NOTE:
-        hal_log(command->body.note.text);
-        hal_log("\n");
+        hal_log("%s\n", command->body.note.text);
         break;
     case CMD_STATUS:
         telemetry_publish_status(active_route, current_speed, current_steering);
