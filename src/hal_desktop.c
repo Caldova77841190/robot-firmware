@@ -27,7 +27,14 @@ void hal_motor_set(int speed, int steering)
 
 void hal_flash_write(const char *key, const void *data, size_t len)
 {
-    printf("flash key=%s bytes=%u\n", key, (unsigned)len);
+    char safe_key[64];
+    size_t k = 0;
+    for (; key && key[k] && k < sizeof(safe_key) - 1; ++k) {
+        unsigned char ch = (unsigned char)key[k];
+        safe_key[k] = (ch >= 0x20 && ch <= 0x7e) ? (char)ch : '_';
+    }
+    safe_key[k] = '\0';
+    printf("flash key=%s bytes=%u\n", safe_key, (unsigned)len);
 }
 
 int hal_battery_percent(void)
@@ -56,4 +63,5 @@ void hal_telemetry_send(const uint8_t *data, size_t len)
         printf(" %02X", data[i]);
     }
     printf("\n");
-}
+}
+
